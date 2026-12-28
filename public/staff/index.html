@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Divine Scents · Сотрудники</title>
+<meta name="claude:search" content="Закрытый справочник для сотрудников парфюмерного магазина: поиск по всем строкам прайса поставщиков с закупочной ценой, кодом поставщика и ценой продажи. Открывается по паролю. Фильтры по духам, отливантам и распиву, косметике, наборам, мятой упаковке и тестерам. Тёмная страница с золотыми акцентами, похожая на каталог в Telegram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f7,#0e0f1c);--sec:light-dark(#fff,#1a1c2e);--ink:light-dark(#15162a,#eee8dc);--hint:light-dark(#5d596c,#a6a2b3);--sep:light-dark(#e0dde6,rgba(140,136,160,.25));--gold:light-dark(#8c6a30,#cdb27f);--chipon:light-dark(#8c6a30,#cdb27f);--chipink:light-dark(#fff,#15162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font:600 34px/1.05 "Cormorant Garamond",Georgia,serif;margin:8px 0 4px}
+.sub{color:var(--hint);font-size:14px;margin:0 0 18px}
+input[type=search],input[type=password]{width:100%;height:48px;padding:0 14px;font-size:16px;border:1px solid var(--sep);border-radius:12px;background:var(--sec);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.go{margin-top:12px;width:100%;height:48px;border:0;border-radius:12px;background:var(--gold);color:var(--chipink);font-weight:600;font-size:16px}
+.err{color:#e5675b;font-size:14px;min-height:20px;margin:8px 0 0}
+label.rem{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--hint);font-size:14px}
+.lock{max-width:420px;margin:12vh auto 0}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;height:36px;padding:0 14px;border:1px solid var(--sep);border-radius:18px;background:none;color:var(--ink);font-size:14px}
+.chip.on{background:var(--chipon);border-color:var(--chipon);color:var(--chipink)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--hint);font-size:13px;margin-top:8px}
+.sort{border:0;background:none;color:var(--gold);font-size:13px;padding:8px 0}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li{padding:11px 0;border-bottom:1px solid var(--sep)}
+.nm{font-size:15px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:13px;color:var(--hint);align-items:baseline}
+.cost{font:600 19px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sell{color:var(--gold);font-variant-numeric:tabular-nums}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--sep)}
+.more{display:block;margin:14px auto 0;height:44px;padding:0 20px;border:1px solid var(--sep);border-radius:12px;background:none;color:var(--ink)}
+.empty{color:var(--hint);padding:24px 0;text-align:center}
+.out{border:0;background:none;color:var(--hint);font-size:13px;padding:8px 0}
+[hidden]{display:none!important}
+</style></head><body><main>
+<section id="lock" class="lock">
+<h1>Divine Scents</h1>
+<p class="sub">Справочник для сотрудников: закупочные цены, поставщики, отливанты, распив и косметика. Введите пароль.</p>
+<form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+<label class="rem"><input id="rem" type="checkbox" checked> Запомнить на этом устройстве</label>
+<button class="go" id="go" type="submit">Открыть</button><p class="err" id="err"></p></form>
+</section>
+<section id="app" hidden>
+<div class="top">
+<input id="q" type="search" placeholder="Название, бренд или код поставщика" aria-label="Поиск" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div class="bar"><span id="cnt"></span><button class="sort" id="sort" type="button"></button></div>
+</div>
+<ul id="list"></ul>
+<button class="more" id="more" type="button" hidden>Показать ещё</button>
+<div class="bar"><span id="meta"></span><button class="out" id="out" type="button">Выйти</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CATS=['Духи','Отливанты, распив, пробники','Косметика и уход','Наборы'];
+const FILTERS=[['all','Все'],['c0','Духи'],['c1','Отливанты, распив, пробники'],['c2','Косметика и уход'],['c3','Наборы'],['myt','Мятая упаковка'],['t','Тестеры']];
+let D=null,keys=null,flt='all',byPrice=false,shown=200,res=[];
+const fold=s=>s.toLowerCase().replace(/ё/g,'е').normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const sell=c=>Math.round(c*1.2/50)*50;
+let DATA=null;
+async function getData(){
+  if(DATA)return DATA;
+  const r=await fetch('data.txt?v='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('нет данных');
+  DATA=(await r.text()).trim();return DATA;
+}
+async function unlock(pw){
+  const raw=Uint8Array.from(atob(await getData()),c=>c.charCodeAt(0));
+  const salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+async function tryOpen(pw,remember){
+  $('err').textContent='';$('go').textContent='Открываю…';$('go').disabled=true;
+  try{
+    D=await unlock(pw);
+    try{remember?localStorage.setItem('ds-staff-pw',pw):localStorage.removeItem('ds-staff-pw')}catch(e){}
+    keys=D.r.map(r=>fold(r[0]+' '+r[1]));
+    $('lock').hidden=true;$('app').hidden=false;
+    $('meta').textContent=`Прайс от ${D.meta.date} · курс ${String(D.meta.rate).replace('.',',')} · строк ${D.meta.n.toLocaleString('ru-RU')} · цена продажи = закупка +20%, до 50 ₽`;
+    run();$('q').focus();
+  }catch(e){
+    D=null;$('err').textContent=(e&&e.message==='нет данных')?'Данные ещё не выложены — загляните позже':'Неверный пароль';
+  }finally{$('go').textContent='Открыть';$('go').disabled=false}
+}
+function chips(){$('chips').innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="chip${k===flt?' on':''}" data-k="${k}">${t}</button>`).join('')}
+function run(){
+  const toks=fold($('q').value).split(/\s+/).filter(Boolean);
+  res=[];
+  for(let i=0;i<D.r.length;i++){
+    const r=D.r[i];
+    if(flt==='myt'&&!r[5])continue;
+    if(flt==='t'&&!r[4])continue;
+    if(flt[0]==='c'&&r[3]!==+flt[1])continue;
+    const k=keys[i];
+    if(toks.every(t=>k.includes(t)))res.push(r);
+  }
+  if(byPrice)res.sort((a,b)=>a[2]-b[2]);
+  shown=200;draw();
+}
+function draw(){
+  $('cnt').textContent=`Найдено: ${res.length.toLocaleString('ru-RU')}`;
+  $('sort').textContent=byPrice?'Сначала дешевле ✓':'По названию ✓';
+  $('list').innerHTML=res.length?res.slice(0,shown).map(r=>`<li><div class="nm">${esc(r[0])}</div><div class="row"><span class="cost">${rub(r[2])}</span><span>продажа <span class="sell">${rub(sell(r[2]))}</span></span><span>${esc(r[1])}</span>${r[3]?`<span class="tag">${CATS[r[3]]}</span>`:''}${r[4]?'<span class="tag">тестер</span>':''}${r[5]?'<span class="tag">мятая</span>':''}</div></li>`).join(''):'<li class="empty">Ничего не найдено</li>';
+  $('more').hidden=res.length<=shown;
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();tryOpen($('pw').value,$('rem').checked)});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,150)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;flt=b.dataset.k;chips();run()});
+$('sort').addEventListener('click',()=>{byPrice=!byPrice;run()});
+$('more').addEventListener('click',()=>{shown+=200;draw()});
+$('out').addEventListener('click',()=>{try{localStorage.removeItem('ds-staff-pw')}catch(e){}D=null;keys=null;$('pw').value='';$('app').hidden=true;$('lock').hidden=false});
+chips();
+let saved=null;try{saved=localStorage.getItem('ds-staff-pw')}catch(e){}
+if(saved)tryOpen(saved,true);
+}
+</script></body></html>
