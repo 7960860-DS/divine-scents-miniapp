@@ -14,7 +14,6 @@ const meta = computed(() =>
 <template>
   <NuxtLink :to="`/p/${p.i}`" class="card">
     <span class="img" :class="{ 'has-photo': hasPhoto }">
-      <span v-if="p.minT" class="badge">тестер</span>
       <ProductArt :brand="p.brand" :name="p.name" />
     </span>
     <span class="brand eyebrow">{{ p.brand }}</span>
@@ -38,18 +37,6 @@ const meta = computed(() =>
   background: radial-gradient(circle at 50% 58%, var(--halo), transparent 68%), var(--section);
 }
 .img.has-photo { background: #fff; padding: 10px; }
-.badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-  border: 1px solid var(--gold);
-  border-radius: 6px;
-  padding: 2px 6px;
-}
 .brand { overflow-wrap: anywhere; }
 .name { font-size: 20px; overflow-wrap: anywhere; }
 .meta { font-size: 12.5px; }
